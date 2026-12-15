@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import os
 import sqlite3
@@ -84,7 +85,8 @@ class RuntimePathTests(unittest.TestCase):
                 self.assertEqual(response.get_json()["saved"], 1)
                 photo = media / "photos" / "Runtime_Test" / "pano.png"
                 self.assertTrue(photo.is_file())
-                self.assertTrue((media / "thumbs" / "pano.jpg").is_file())
+                expected_name = hashlib.sha256(b"media/photos/Runtime_Test/pano.png").hexdigest() + ".jpg"
+                self.assertTrue((media / "thumbs" / expected_name).is_file())
                 self.assertTrue((data / "OFFLINE360_STUDIO.db").is_file())
                 with closing(sqlite3.connect(data / "OFFLINE360_STUDIO.db")) as conn:
                     stored_path, thumbnail = conn.execute(
@@ -94,7 +96,7 @@ class RuntimePathTests(unittest.TestCase):
                     stored_path,
                     "media/photos/Runtime_Test/pano.png",
                 )
-                self.assertEqual(thumbnail, "media/thumbs/pano.jpg")
+                self.assertEqual(thumbnail, f"media/thumbs/{expected_name}")
 
                 second = media / "photos" / "rescan.png"
                 second.write_bytes(PNG_1X1)

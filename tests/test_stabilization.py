@@ -45,6 +45,9 @@ class VersionAndMigrationTests(unittest.TestCase):
             ):
                 continue
             content = path.read_text(encoding="utf-8")
+            # Changelog headings record historical release versions, not runtime configuration.
+            if path == ROOT / "CHANGELOG.md":
+                content = "\n".join(line for line in content.splitlines() if not line.startswith("## "))
             if __version__ in content or any(value in content for value in forbidden):
                 offenders.append(str(path.relative_to(ROOT)))
         self.assertEqual(offenders, [])
