@@ -141,7 +141,7 @@ try {
         Invoke-External python -m unittest discover -s tests
     }
     Invoke-NamedStep "JavaScript checks..." "JavaScript checks OK" {
-        foreach ($Script in @("static/js/app.js", "static/js/admin.js", "static/js/portable_export.js")) {
+        foreach ($Script in @("static/js/app.js", "static/js/admin.js", "static/js/portable_export.js", "static/js/security.js", "static/js/backup.js")) {
             Invoke-External node --check $Script
         }
     }

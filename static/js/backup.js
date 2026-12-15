@@ -83,7 +83,7 @@
     if (restoreConfirmDialog.open) restoreConfirmDialog.close();
   }
 
-  function restoreBackup() {
+  async function restoreBackup() {
     const file = backupFile.files?.[0];
     if (!file || pending) return;
     closeConfirmDialog();
@@ -94,6 +94,13 @@
     formData.append('file', file);
     const request = new XMLHttpRequest();
     request.open('POST', '/api/backup/import');
+    try {
+      request.setRequestHeader('X-Offline360-Token', await window.offline360SessionToken());
+    } catch (error) {
+      backupStatus.textContent = 'Sitzung nicht verfügbar. Bitte Seite neu laden.';
+      setPending(false);
+      return;
+    }
     request.responseType = 'json';
     request.upload.addEventListener('progress', event => {
       if (!event.lengthComputable) return;

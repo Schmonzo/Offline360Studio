@@ -9,4 +9,7 @@
 - Validate media update JSON types.
 - Add regression tests.
 
-Pending: Windows release build, full test run, session token design and license selection.
+- Process-scoped API token for mutating requests; browser and smoke-test integration.
+- Endpoint-specific HTTP request size limits.
+
+Pending: Windows release build, full test run and license selection.

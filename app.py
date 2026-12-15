@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import secrets
 import math
 import os
 import logging
@@ -50,6 +51,14 @@ app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024 * 1024  # 25 GB
 app.config["VERSION"] = __version__
 app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost", "[::1]"]
+API_TOKEN = secrets.token_urlsafe(32)
+MULTIPART_OVERHEAD = 1024 * 1024
+UPLOAD_LIMITS = {
+    "api_upload": app.config["MAX_CONTENT_LENGTH"],
+    "api_gpx_import": gpx.MAX_GPX_FILE_SIZE + MULTIPART_OVERHEAD,
+    "api_map_source_import": mbtiles.MAX_MBTILES_SIZE + MULTIPART_OVERHEAD,
+    "api_backup_import": backup.MAX_BACKUP_SIZE + MULTIPART_OVERHEAD,
+}
 
 
 @app.before_request
@@ -59,6 +68,21 @@ def protect_local_api():
     origin = request.headers.get("Origin")
     if origin and origin != request.host_url.rstrip("/"):
         return jsonify({"error": "foreign_origin"}), 403
+    if request.path.startswith("/api/") and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        token = request.headers.get("X-Offline360-Token", "")
+        if not secrets.compare_digest(token.encode("utf-8"), API_TOKEN.encode("ascii")):
+            return api_error("invalid_session_token", "Sitzung ungültig. Bitte Seite neu laden.", 403)
+        limit = min(app.config["MAX_CONTENT_LENGTH"], UPLOAD_LIMITS.get(request.endpoint, 1024 * 1024))
+        request.max_content_length = limit
+        if request.content_length is not None and request.content_length > limit:
+            raise RequestEntityTooLarge()
+
+
+@app.get("/api/session")
+def api_session():
+    response = jsonify({"token": API_TOKEN})
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.after_request
