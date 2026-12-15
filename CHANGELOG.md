@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.5 (unreleased)
+## 1.0.5 (2026-12-15)
 
 - Unique thumbnail names derived from relative media paths.
 - Restore rollback files reside beside their targets and survive incomplete rollback.
@@ -14,6 +14,6 @@
 
 - License original project code under MIT; preserve third-party licenses.
 
-Pending: Windows release build and final browser/package verification.
+Windows standalone release build and package verification completed.
 
 - Pin pip bootstrap to the upstream pip 25.1.1 commit and its SHA-256.
