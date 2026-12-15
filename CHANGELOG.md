@@ -15,3 +15,5 @@
 - License original project code under MIT; preserve third-party licenses.
 
 Pending: Windows release build and final browser/package verification.
+
+- Pin pip bootstrap to the upstream pip 25.1.1 commit and its SHA-256.
