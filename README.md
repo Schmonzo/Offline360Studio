@@ -175,3 +175,6 @@ Offline-Karten werden nur gesichert und beim Restore ersetzt, wenn
 `includes_maps` im Manifest `true` ist. Diese Option ist wegen der
 potenziell großen Dateien standardmäßig deaktiviert.
 
+## Lizenz
+
+Der eigene Quellcode von Offline360 Studio steht unter der [MIT-Lizenz](LICENSE). Mitgelieferte Drittanbieter-Komponenten behalten ihre jeweiligen Lizenzen; siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und die Lizenzdateien der Bibliotheken.

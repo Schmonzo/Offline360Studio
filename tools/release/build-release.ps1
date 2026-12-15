@@ -177,7 +177,7 @@ try {
 
     $AppItems = @(
         "app.py", "core", "static", "portable_viewer",
-        "requirements.txt", "README.md", "docs", "LICENSE"
+        "requirements.txt", "README.md", "docs", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"
     )
     foreach ($Item in $AppItems) {
         Copy-Item -LiteralPath $Item -Destination "$Stage\app" -Recurse -Force

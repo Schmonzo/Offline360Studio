@@ -12,4 +12,6 @@
 - Process-scoped API token for mutating requests; browser and smoke-test integration.
 - Endpoint-specific HTTP request size limits.
 
-Pending: Windows release build, full test run and license selection.
+- License original project code under MIT; preserve third-party licenses.
+
+Pending: Windows release build and final browser/package verification.
