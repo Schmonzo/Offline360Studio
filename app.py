@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import os
 import logging
@@ -48,6 +49,24 @@ MAX_START_FOV = math.radians(165)
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024 * 1024  # 25 GB
 app.config["VERSION"] = __version__
+app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost", "[::1]"]
+
+
+@app.before_request
+def protect_local_api():
+    if request.headers.get("Sec-Fetch-Site") in {"cross-site", "same-site"}:
+        return jsonify({"error": "foreign_origin"}), 403
+    origin = request.headers.get("Origin")
+    if origin and origin != request.host_url.rstrip("/"):
+        return jsonify({"error": "foreign_origin"}), 403
+
+
+@app.after_request
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 DATA_OPERATION_LOCK = threading.RLock()
 
 
@@ -186,7 +205,7 @@ def infer_project(path: Path, media_type: str) -> str:
 
 def create_photo_thumbnail(src: Path) -> str | None:
     try:
-        thumb_name = f"{src.stem}.jpg"
+        thumb_name = hashlib.sha256(rel(src).encode("utf-8")).hexdigest() + ".jpg"
         thumb_path = THUMB_DIR / thumb_name
         with Image.open(src) as image:
             image = image.convert("RGB")
@@ -2082,13 +2101,21 @@ def api_backup_import():
 
 @app.route("/api/media/<int:media_id>", methods=["PATCH"])
 def api_update_media(media_id: int):
-    payload = request.get_json(force=True) or {}
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return api_error("invalid_payload", "JSON-Objekt erforderlich.", 400)
     allowed = {"title", "project", "category", "description", "favorite", "visible"}
     fields = {k: payload[k] for k in payload if k in allowed}
     if not fields:
         return jsonify({"status": "noop"})
+    for key, value in fields.items():
+        if key in {"favorite", "visible"}:
+            if type(value) not in {bool, int} or value not in (0, 1):
+                return api_error("invalid_payload", f"Ungültiger Wert: {key}", 400)
+        elif not isinstance(value, str):
+            return api_error("invalid_payload", f"Ungültiger Wert: {key}", 400)
     assignments = ", ".join(f"{k}=?" for k in fields)
-    values = [int(v) if k in {"favorite", "visible"} else str(v).strip() for k, v in fields.items()]
+    values = [int(v) if k in {"favorite", "visible"} else v.strip() for k, v in fields.items()]
     values.extend([time.time(), media_id])
     with db() as conn:
         conn.execute(f"UPDATE media SET {assignments}, updated_at=? WHERE id=?", values)
@@ -2104,27 +2131,28 @@ def api_upload():
     ) or "Default"
     saved = 0
     try:
-        ensure_dirs()
-        for file in files:
-            filename = secure_filename(file.filename or "")
-            if not filename:
-                continue
-            ext = Path(filename).suffix.lower()
-            if ext in PHOTO_EXTENSIONS:
-                target_dir = PHOTO_DIR / project
-            elif ext in VIDEO_EXTENSIONS:
-                target_dir = VIDEO_DIR / project
-            else:
-                continue
-            target_dir.mkdir(parents=True, exist_ok=True)
-            target = target_dir / filename
-            counter = 1
-            while target.exists():
-                target = target_dir / f"{Path(filename).stem}_{counter}{ext}"
-                counter += 1
-            file.save(target)
-            saved += 1
-        result = scan_media()
+        with DATA_OPERATION_LOCK:
+            ensure_dirs()
+            for file in files:
+                filename = secure_filename(file.filename or "")
+                if not filename:
+                    continue
+                ext = Path(filename).suffix.lower()
+                if ext in PHOTO_EXTENSIONS:
+                    target_dir = PHOTO_DIR / project
+                elif ext in VIDEO_EXTENSIONS:
+                    target_dir = VIDEO_DIR / project
+                else:
+                    continue
+                target_dir.mkdir(parents=True, exist_ok=True)
+                target = target_dir / filename
+                counter = 1
+                while target.exists():
+                    target = target_dir / f"{Path(filename).stem}_{counter}{ext}"
+                    counter += 1
+                file.save(target)
+                saved += 1
+            result = scan_media()
         return jsonify(
             {"status": "ok", "saved": saved, **result, "stats": stats_payload()}
         )

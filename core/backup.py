@@ -554,7 +554,7 @@ def _prepare_tree(source: Path, destination: Path) -> None:
 
 
 def _swap_path(new_path: Path, target: Path, rollback_root: Path) -> tuple[Path, Path | None]:
-    old_path = rollback_root / target.name
+    old_path = target.parent / f'.{target.name}.rollback-{rollback_root.name}'
     if target.exists():
         os.replace(target, old_path)
     else:
@@ -654,8 +654,7 @@ def restore_backup(
             _prepare_tree(extracted / "maps", prepared_maps)
             prepared.append(prepared_maps)
 
-        rollback_root = staging_root / "rollback"
-        rollback_root.mkdir()
+        rollback_root = Path(token)
         try:
             swaps.append(_swap_path(prepared_database, database_path, rollback_root))
             swaps.append(_swap_path(prepared_config, config_dir, rollback_root))
@@ -664,15 +663,31 @@ def restore_backup(
             if prepared_maps is not None:
                 swaps.append(_swap_path(prepared_maps, maps_dir, rollback_root))
         except OSError:
+            rollback_errors = []
             for target, old_path in reversed(swaps):
-                if target.exists():
-                    if target.is_dir():
-                        shutil.rmtree(target)
-                    else:
-                        target.unlink()
-                if old_path is not None and old_path.exists():
-                    os.replace(old_path, target)
+                try:
+                    if target.exists():
+                        if target.is_dir():
+                            shutil.rmtree(target)
+                        else:
+                            target.unlink()
+                    if old_path is not None and old_path.exists():
+                        os.replace(old_path, target)
+                except OSError as exc:
+                    rollback_errors.append(str(exc))
+            if rollback_errors:
+                raise BackupError("rollback_failed",
+                    "Rollback unvollständig. Sicherheitsbackup und .rollback-Dateien wurden erhalten.", 500)
             raise
+        for _, old_path in swaps:
+            if old_path is not None:
+                if old_path.is_dir():
+                    shutil.rmtree(old_path, ignore_errors=True)
+                else:
+                    try:
+                        old_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
 
         return {
             "status": "ok",
@@ -686,7 +701,7 @@ def restore_backup(
     except OSError as exc:
         raise BackupError(
             "restore_failed",
-            "Der Restore konnte nicht atomar abgeschlossen werden; bestehende Daten wurden beibehalten.",
+            "Der Restore konnte nicht abgeschlossen werden. Bitte Sicherheitsbackup und eventuelle .rollback-Dateien prüfen.",
             500,
         ) from exc
     finally:
