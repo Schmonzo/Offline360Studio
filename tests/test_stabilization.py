@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 import zipfile
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -121,7 +122,7 @@ class DiagnosticsAndRuntimeTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_diagnostics_endpoint_and_server_hash(self) -> None:
-        client = panorama_app.app.test_client()
+        client = authorized_client(panorama_app.app)
         version_response = client.get("/api/version")
         self.assertEqual(version_response.status_code, 200)
         self.assertEqual(version_response.get_json(), {"version": __version__})

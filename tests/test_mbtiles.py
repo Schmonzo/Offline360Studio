@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -132,7 +133,7 @@ class MBTilesApiTests(unittest.TestCase):
         self.path_patch.start()
         panorama_app.app.config.update(TESTING=True)
         panorama_app.init_db()
-        self.client = panorama_app.app.test_client()
+        self.client = authorized_client(panorama_app.app)
 
     def tearDown(self) -> None:
         self.path_patch.stop()

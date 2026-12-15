@@ -1,4 +1,5 @@
 import unittest
+from api_test_helpers import authorized_client
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -7,13 +8,39 @@ from core import backup
 
 
 class Release105Tests(unittest.TestCase):
+    def test_token_required_and_not_cached(self):
+        raw = app.app.test_client()
+        self.assertEqual(raw.post("/api/rescan").status_code, 403)
+        self.assertEqual(raw.post("/api/rescan", headers={"X-Offline360-Token": "wrong"}).status_code, 403)
+        session = raw.get("/api/session")
+        self.assertEqual(session.status_code, 200)
+        self.assertEqual(session.headers["Cache-Control"], "no-store")
+        self.assertEqual(raw.get("/api/session", headers={"Origin": "https://foreign.example"}).status_code, 403)
+        self.assertEqual(raw.post("/api/rescan", headers={
+            "X-Offline360-Token": session.get_json()["token"],
+            "Sec-Fetch-Site": "cross-site",
+        }).status_code, 403)
+
+    def test_endpoint_limits(self):
+        client = authorized_client(app.app)
+        limits = {
+            "/api/gpx/import": app.gpx.MAX_GPX_FILE_SIZE + app.MULTIPART_OVERHEAD,
+            "/api/maps/sources/import": app.mbtiles.MAX_MBTILES_SIZE + app.MULTIPART_OVERHEAD,
+            "/api/backup/import": app.backup.MAX_BACKUP_SIZE + app.MULTIPART_OVERHEAD,
+            "/api/projects": 1024 * 1024,
+        }
+        for endpoint, limit in limits.items():
+            with self.subTest(endpoint=endpoint):
+                response = client.post(endpoint, environ_overrides={"CONTENT_LENGTH": str(limit + 1)})
+                self.assertEqual(response.status_code, 413)
+
     def test_foreign_origin_rejected(self):
-        client = app.app.test_client()
+        client = authorized_client(app.app)
         self.assertEqual(client.post("/api/rescan", headers={"Origin": "https://example.org"}).status_code, 403)
         self.assertEqual(client.get("/api/version", headers={"Host": "example.org"}).status_code, 400)
 
     def test_invalid_media_payload(self):
-        client = app.app.test_client()
+        client = authorized_client(app.app)
         self.assertEqual(client.patch("/api/media/1", json={"favorite": "invalid"}).status_code, 400)
         self.assertEqual(client.patch("/api/media/1", json=["title"]).status_code, 400)
 

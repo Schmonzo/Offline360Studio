@@ -7,6 +7,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 from contextlib import closing, contextmanager
 from pathlib import Path
 from unittest.mock import patch
@@ -72,7 +73,7 @@ class RuntimePathTests(unittest.TestCase):
                 LOG_PATH=log_path,
             ):
                 panorama_app.app.config["TESTING"] = True
-                client = panorama_app.app.test_client()
+                client = authorized_client(panorama_app.app)
                 response = client.post(
                     "/api/upload",
                     data={
@@ -125,7 +126,7 @@ class RuntimePathTests(unittest.TestCase):
             with patch.object(panorama_app, "MEDIA_DIR", media):
                 panorama_app.app.config["TESTING"] = True
                 with self.assertLogs(panorama_app.app.logger, level="ERROR") as logs:
-                    response = panorama_app.app.test_client().post("/api/rescan")
+                    response = authorized_client(panorama_app.app).post("/api/rescan")
             self.assertEqual(response.status_code, 409)
             self.assertEqual(
                 response.get_json()["error"]["code"],
@@ -156,7 +157,7 @@ class RuntimePathTests(unittest.TestCase):
                 LOG_PATH=root / "logs" / "offline360-studio.log",
             ):
                 panorama_app.app.config["TESTING"] = True
-                response = panorama_app.app.test_client().post(
+                response = authorized_client(panorama_app.app).post(
                     "/api/upload",
                     data={
                         "project": "Batch Upload",
@@ -192,7 +193,7 @@ class RuntimePathTests(unittest.TestCase):
             ):
                 panorama_app.app.config["TESTING"] = True
                 with self.assertLogs(panorama_app.app.logger, level="ERROR") as logs:
-                    response = panorama_app.app.test_client().post(
+                    response = authorized_client(panorama_app.app).post(
                         "/api/upload",
                         data={
                             "files": (io.BytesIO(PNG_1X1), "pano.png"),

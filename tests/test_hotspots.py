@@ -4,6 +4,7 @@ import math
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 from pathlib import Path
 from unittest.mock import patch
 
@@ -27,7 +28,7 @@ class HotspotApiTests(unittest.TestCase):
         self.path_patch.start()
         panorama_app.app.config.update(TESTING=True)
         panorama_app.init_db()
-        self.client = panorama_app.app.test_client()
+        self.client = authorized_client(panorama_app.app)
         self.source_photo_id = self.add_media("photo", "source.jpg")
         self.target_photo_id = self.add_media("photo", "target.jpg")
         self.video_id = self.add_media("video", "video.mp4")
