@@ -747,6 +747,20 @@ def api_version():
     return response
 
 
+@app.route("/about/<document>")
+def about_document(document):
+    # Fixed allowlist: never expose arbitrary repository or runtime files.
+    filenames = {
+        "license": "LICENSE",
+        "changelog": "CHANGELOG.md",
+        "third-party": "THIRD_PARTY_NOTICES.md",
+    }
+    filename = filenames.get(document)
+    if filename is None:
+        return Response("Not found", status=404, mimetype="text/plain")
+    return send_from_directory(BASE_DIR, filename, mimetype="text/plain")
+
+
 @app.route("/api/diagnostics")
 def api_diagnostics():
     init_db()

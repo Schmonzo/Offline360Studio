@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Add an accessible application information dialog with live version display, MIT license, local changelog and third-party notices, and an optional GitHub link.
+
 - Add a manually dispatched cloud release workflow with separate read-only build and environment-gated publication jobs, draft uploads and downloaded asset hash verification.
 
 - Modernize CI actions to native Node.js 24 and pin each action to its verified upstream release commit.

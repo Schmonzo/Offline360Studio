@@ -302,3 +302,17 @@ button.danger { border-color:#d95454; color:#ffd3d3; }
 @media (max-width: 720px) { .admin-panel { padding:12px; } .admin-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0, 1fr); } .admin-navigation { flex-direction:row; padding:8px; border-right:0; border-bottom:1px solid var(--line); overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; } .admin-nav-item { flex:0 0 auto; width:auto; white-space:nowrap; scroll-snap-align:start; } .admin-nav-item[aria-selected="true"] { box-shadow:inset 0 -3px 0 var(--accent); } .admin-section { padding:16px; } }
 @media (max-width: 600px) { .project-card { grid-template-columns:96px minmax(0, 1fr); } .project-card-visual { height:68px; } .video360__controls { left:8px; right:8px; bottom:8px; grid-template-columns:auto 1fr auto; } .video360__time { min-width:0; } .video360__volume, .video360__controls button:last-child { display:none; } .viewer-controls { right:8px; bottom:8px; } .stage.video-mode .viewer-controls { bottom:74px; right:8px; } .tour-navigation { left:8px; bottom:8px; } .stage.video-mode .tour-navigation { bottom:74px; } .viewer-message { bottom:8px; } .hotspot-marker { max-width:180px; } .hotspot-marker__label { max-width:110px; } .hotspot-dialog__content { padding:20px; } .hotspot-dialog__actions { flex-direction:column; } .hotspot-dialog__actions button { width:100%; } .backup-actions, .offline-map-rename { grid-template-columns:1fr !important; } .admin-panel { width:100%; } .gps-coordinate-grid { grid-template-columns:1fr; } .topbar { left:8px; right:8px; } .stage-actions { flex-direction:column; } .map-controls { left:8px; right:8px; top:114px; width:auto; max-height:calc(100% - 130px); } }
 
+
+/* Application information */
+.toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+.about-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.about-brand { display: flex; align-items: center; gap: 12px; }
+.about-brand h2, .about-brand p { margin: 0; }
+.about-brand p { font-size: 13px; margin-top: 5px; }
+.about-details { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; padding: 14px; background: var(--panel2); border-radius: 12px; }
+.about-details dt { color: var(--muted); }
+.about-details dd { margin: 0; font-weight: 600; }
+.about-links { display: grid; gap: 8px; }
+.about-links a { color: var(--text); border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; text-decoration: none; }
+.about-links a:hover, .about-links a:focus-visible { border-color: var(--accent); }
+.about-offline { font-size: 12px; }

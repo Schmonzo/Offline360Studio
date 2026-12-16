@@ -27,6 +27,7 @@
 
     <div class="toolbar">
       <button id="adminToggleBtn">Admin</button>
+      <button id="aboutOpenBtn" type="button" aria-haspopup="dialog">ⓘ Info</button>
     </div>
 
     <label class="tour-select-label" for="tourSelect">Tour
@@ -351,6 +352,29 @@
 
     <pre id="statusBox" class="status-box">Status: bereit</pre>
   </aside>
+
+  <dialog id="aboutDialog" class="hotspot-dialog about-dialog" aria-labelledby="aboutTitle">
+    <div class="hotspot-dialog__content">
+      <div class="about-brand"><div class="brand-mark" aria-hidden="true">PS</div><div>
+        <h2 id="aboutTitle">Offline360 Studio</h2>
+        <p>Offline 360° Showcase · <strong id="aboutAppVersion">Version unbekannt</strong></p>
+      </div></div>
+      <dl class="about-details">
+        <dt>Entwickler</dt><dd>Schmonzo</dd>
+        <dt>Copyright</dt><dd>© 2026 Schmonzo</dd>
+        <dt>Lizenz</dt><dd>MIT License</dd>
+      </dl>
+      <p>Freie Software für lokale 360°-Fotos, Videos und virtuelle Touren.</p>
+      <nav class="about-links" aria-label="Projektinformationen">
+        <a href="/about/license" target="_blank" rel="noopener noreferrer">MIT-Lizenz</a>
+        <a href="/about/changelog" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about/third-party" target="_blank" rel="noopener noreferrer">Drittanbieter-Lizenzen</a>
+        <a href="https://github.com/Schmonzo/Offline360Studio" target="_blank" rel="noopener noreferrer">GitHub-Repository ↗ (online)</a>
+      </nav>
+      <p class="about-offline">Alle lokalen Informationen sind ohne Internet verfügbar. Nur der GitHub-Link benötigt eine Verbindung.</p>
+      <form method="dialog" class="hotspot-dialog__actions"><button type="submit" autofocus>Schließen</button></form>
+    </div>
+  </dialog>
 
   <dialog id="restoreConfirmDialog" class="hotspot-dialog backup-confirm-dialog" aria-labelledby="restoreConfirmTitle">
     <div class="hotspot-dialog__content">

@@ -143,7 +143,8 @@ function mediaUrl(path) { return '/' + path; }
 async function loadAppVersion() {
   const versionElement = document.getElementById('appVersion');
   const adminVersionElement = document.getElementById('adminAppVersion');
-  if (!versionElement && !adminVersionElement) return;
+  const aboutVersionElement = document.getElementById('aboutAppVersion');
+  if (!versionElement && !adminVersionElement && !aboutVersionElement) return;
   try {
     const response = await fetch('/api/version', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -153,9 +154,11 @@ async function loadAppVersion() {
     }
     if (versionElement) versionElement.textContent = `v${payload.version}`;
     if (adminVersionElement) adminVersionElement.textContent = `v${payload.version}`;
+    if (aboutVersionElement) aboutVersionElement.textContent = `v${payload.version}`;
   } catch (error) {
     if (versionElement) versionElement.textContent = 'Version unbekannt';
     if (adminVersionElement) adminVersionElement.textContent = 'Version unbekannt';
+    if (aboutVersionElement) aboutVersionElement.textContent = 'Version unbekannt';
     console.warn('App-Version konnte nicht geladen werden:', error);
   }
 }
@@ -501,6 +504,10 @@ editForm.onsubmit = async (e) => {
   await loadMedia();
 };
 
+document.getElementById('aboutOpenBtn')?.addEventListener('click', () => {
+  const dialog = document.getElementById('aboutDialog');
+  if (dialog && !dialog.open) dialog.showModal();
+});
 loadAppVersion();
 loadMedia();
 
