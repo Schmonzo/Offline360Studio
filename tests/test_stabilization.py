@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import subprocess
 import sqlite3
 import tempfile
 import unittest
@@ -28,20 +29,16 @@ class VersionAndMigrationTests(unittest.TestCase):
 
     def test_no_concrete_version_is_duplicated_in_source_or_docs(self) -> None:
         forbidden = ("0." + "3.1", "0." + "8.0", "0." + "9.0")
-        excluded_directories = {
-            ".git",
-            ".venv",
-            "build",
-            "__pycache__",
-            "data",
-            "media",
-        }
+        # Scan project files only, not ignored virtual environments or generated output.
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "-z"], cwd=ROOT
+        ).decode("utf-8").split("\x00")
         offenders = []
-        for path in ROOT.rglob("*"):
+        for relative in filter(None, tracked):
+            path = ROOT / relative
             if (
                 not path.is_file()
                 or path.suffix.lower() not in {".html", ".js", ".py", ".md"}
-                or excluded_directories.intersection(path.parts)
                 or path == ROOT / "core" / "version.py"
             ):
                 continue
