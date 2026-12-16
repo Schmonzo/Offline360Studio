@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Add a manually dispatched cloud release workflow with separate read-only build and environment-gated publication jobs, draft uploads and downloaded asset hash verification.
+
 - Modernize CI actions to native Node.js 24 and pin each action to its verified upstream release commit.
 
 - Add Windows CI for pushes, pull requests and manual runs, with dependency audits, verified standalone builds and downloadable artifacts.
