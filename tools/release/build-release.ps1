@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 # Official CPython Windows embeddable package (64-bit).
-# Release: https://www.python.org/downloads/release/python-31210/
+# Release: https://www.python.org/downloads/release/python-3153/
 # Artifact: https://www.python.org/ftp/python/3.15.3/python-3.15.3-embed-amd64.zip
 # SHA-256: published on the official python.org release page.
 $EmbeddedPythonVersion = "3.15.3"

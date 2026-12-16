@@ -69,13 +69,29 @@ class ReleaseModeContractTests(unittest.TestCase):
         )
 
     def test_documented_python_source_and_hash(self) -> None:
-        self.assertIn("3.12.10", self.source)
+        self.assertIn('$EmbeddedPythonVersion = "3.15.3"', self.source)
+        self.assertIn("python-3153/", self.source)
+        self.assertIn('"python315.zip"', self.source)
         self.assertIn('"..\\..\\app"', self.source)
         self.assertIn(
-            "4acbed6dd1c744b0376e3b1cf57ce906"
-            "f9dc9e95e68824584c8099a63025a3c3",
+            "7a81e95e5d28752c0a22b3eb6511738c"
+            "e22749c78d58785bcd41678477b1be50",
             self.source,
         )
+
+    def test_pip_wheel_is_pinned_and_verified_before_execution(self) -> None:
+        self.assertIn('$BuildPipVersion = "26.3.1"', self.source)
+        self.assertIn(
+            "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb",
+            self.source,
+        )
+        self.assertIn("https://files.pythonhosted.org/", self.source)
+        runtime_check = "Get-VerifiedDownload $EmbeddedPythonUrl $PythonCachePath $EmbeddedPythonSha256"
+        wheel_check = "Get-VerifiedDownload $PipWheelUrl $PipWheelPath $PipWheelSha256"
+        execution = "Invoke-External $EmbeddedPython -c $PipRunner $PipWheelPath install"
+        self.assertLess(self.source.index(runtime_check), self.source.index(execution))
+        self.assertLess(self.source.index(wheel_check), self.source.index(execution))
+        self.assertNotIn("get-pip.py", self.source)
 
     def test_release_version_file_uses_central_version(self) -> None:
         self.assertIn(
