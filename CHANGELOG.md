@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Add a guarded release publication script with dry-run support, fresh standalone builds, checksum validation and draft-first uploads.
+
 - Add a repeatable Windows development setup with explicit opt-in installation, hash-verified dependencies and regression tests.
 
 - Require a reviewed SHA-256 wheel lock and successful dependency audit for standalone builds.
