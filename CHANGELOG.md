@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Add a repeatable Windows development setup with explicit opt-in installation, hash-verified dependencies and regression tests.
+
 - Require a reviewed SHA-256 wheel lock and successful dependency audit for standalone builds.
 
 - Address dependency audit findings by pinning Pillow 13.0.0 and Werkzeug 3.1.9 and requiring Go 1.27.5 (GO-2026-7052, GO-2026-7038); repeat audit and build verification passed.
