@@ -175,6 +175,23 @@ func openBrowser(url string) error {
 func (h *portableHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("X-Frame-Options", "DENY")
+	host := r.Host
+	if parsedHost, _, err := net.SplitHostPort(host); err == nil {
+		host = parsedHost
+	}
+	if host != "127.0.0.1" && !strings.EqualFold(host, "localhost") {
+		http.Error(w, "Invalid host", http.StatusBadRequest)
+		return
+	}
+	if site := r.Header.Get("Sec-Fetch-Site"); site == "cross-site" || site == "same-site" {
+		http.Error(w, "Foreign origin", http.StatusForbidden)
+		return
+	}
+	if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host {
+		http.Error(w, "Foreign origin", http.StatusForbidden)
+		return
+	}
 	switch {
 	case r.URL.Path == "/api/maps/metadata":
 		h.serveMapMetadata(w, r)

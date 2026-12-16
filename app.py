@@ -2208,14 +2208,29 @@ def api_upload():
         )
 
 
+def serve_local_media(root: Path, filename: str, extensions: set[str]):
+    # Do not serve active content or follow links outside the media root.
+    if "\\" in filename or ":" in filename:
+        return Response(status=404)
+    try:
+        candidate = (root / filename).resolve(strict=True)
+        if not candidate.is_relative_to(root.resolve()) or not candidate.is_file():
+            return Response(status=404)
+        if candidate.suffix.lower() not in extensions:
+            return Response(status=404)
+    except (OSError, RuntimeError, ValueError):
+        return Response(status=404)
+    return send_from_directory(root, candidate.relative_to(root.resolve()).as_posix())
+
+
 @app.route("/media/<path:filename>")
 def serve_media(filename: str):
-    return send_from_directory(MEDIA_DIR, filename)
+    return serve_local_media(MEDIA_DIR, filename, PHOTO_EXTENSIONS | VIDEO_EXTENSIONS)
 
 
 @app.route("/thumbs/<path:filename>")
 def serve_thumb(filename: str):
-    return send_from_directory(THUMB_DIR, filename)
+    return serve_local_media(THUMB_DIR, filename, PHOTO_EXTENSIONS)
 
 
 if __name__ == "__main__":

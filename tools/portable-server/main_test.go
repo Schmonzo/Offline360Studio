@@ -26,6 +26,7 @@ func testHandler(t *testing.T, root string) http.Handler {
 func request(t *testing.T, handler http.Handler, method, target string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, target, nil)
+	req.Host = "127.0.0.1:12345"
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, req)
 	return recorder
@@ -302,3 +303,23 @@ func TestNoMapConfigured(t *testing.T) {
 	}
 }
 
+
+func TestForeignHostAndOriginRejected(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "index.html"), []byte("Tour"))
+	handler := testHandler(t, root)
+	for _, tc := range []struct { host, origin, site string; want int }{
+		{"foreign.example", "", "", 400},
+		{"127.0.0.1:12345", "https://foreign.example", "", 403},
+		{"127.0.0.1:12345", "", "cross-site", 403},
+		{"127.0.0.1:12345", "http://127.0.0.1:12345", "same-origin", 200},
+	} {
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Host = tc.host
+		req.Header.Set("Origin", tc.origin)
+		req.Header.Set("Sec-Fetch-Site", tc.site)
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, req)
+		if res.Code != tc.want { t.Errorf("host %s origin %s: got %d want %d", tc.host, tc.origin, res.Code, tc.want) }
+	}
+}

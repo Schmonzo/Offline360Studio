@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Harden portable server host and origin checks, restrict media responses to permitted file types within the media root, reject encoded GPX DTD declarations, and update the application brand mark.
+
 - Add an accessible application information dialog with live version display, MIT license, local changelog and third-party notices, and an optional GitHub link.
 
 - Add a manually dispatched cloud release workflow with separate read-only build and environment-gated publication jobs, draft uploads and downloaded asset hash verification.

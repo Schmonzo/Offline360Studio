@@ -235,7 +235,7 @@ def parse_gpx(path: Path, *, max_points: int = MAX_GPX_POINTS) -> ParsedGpx:
         raise GpxError("gpx_read_failed", "Die GPX-Datei konnte nicht gelesen werden.") from exc
     if len(data) > MAX_GPX_FILE_SIZE:
         raise GpxError("gpx_file_too_large", "Die GPX-Datei ist zu groß.", 413)
-    if _FORBIDDEN_XML.search(data):
+    if _FORBIDDEN_XML.search(data.replace(b"\x00", b"")):
         raise GpxError("unsafe_xml", "DTD und Entitäten sind in GPX-Dateien nicht erlaubt.")
     try:
         root = ET.fromstring(data)
