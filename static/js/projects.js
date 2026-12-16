@@ -116,7 +116,7 @@ async function fetchProject(projectId) {
 
 function canonicalTourItems() {
   if (!activeTour) return null;
-  return activeTour.media.map(projectItem => {
+  return activeTour.media.filter(projectItem => projectMediaItems.some(item => item.id === projectItem.id)).map(projectItem => {
     const current = projectMediaItems.find(item => item.id === projectItem.id);
     return current ? { ...current, sort_order: projectItem.sort_order } : projectItem;
   });

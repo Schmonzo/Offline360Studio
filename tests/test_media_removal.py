@@ -10,7 +10,7 @@ from api_test_helpers import authorized_client
 class MediaRemovalTests(unittest.TestCase):
     def test_bulk_removal_and_rescan(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             media = root / "media"
             with patch.multiple(app, MEDIA_DIR=media, PHOTO_DIR=media / "photos",
                                 VIDEO_DIR=media / "videos", THUMB_DIR=media / "thumbs",
@@ -29,12 +29,14 @@ class MediaRemovalTests(unittest.TestCase):
                 self.assertTrue(all(path.exists() for path in paths))
                 self.assertEqual(app.app.test_client().post("/api/media/delete", json={"media_ids": ids}).status_code, 403)
                 response = client.post("/api/media/delete", json={"media_ids": ids})
-                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.status_code, 200, response.get_json())
                 self.assertEqual(response.get_json()["deleted"], 2)
                 app.scan_media()
                 self.assertEqual(len(app.media_rows()), 1)
                 self.assertEqual(len(list((media / ".removed").rglob("*.mp4"))), 2)
                 self.assertTrue(paths[2].exists())
+                removed = next((media / ".removed").rglob("*.mp4"))
+                self.assertEqual(client.get("/media/" + removed.relative_to(media).as_posix()).status_code, 404)
 
     def test_invalid_ids(self):
         client = authorized_client(app.app)

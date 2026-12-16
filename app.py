@@ -90,7 +90,10 @@ def security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Content-Security-Policy-Report-Only"] = (
+    policy_header = ("Content-Security-Policy-Report-Only"
+                     if os.environ.get("OFFLINE360_CSP_REPORT_ONLY") == "1"
+                     else "Content-Security-Policy")
+    response.headers[policy_header] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     )
     return response
@@ -2199,7 +2202,7 @@ def api_delete_media():
                         if not stored:
                             continue
                         relative = Path(stored)
-                        candidate = MEDIA_DIR.parent / relative
+                        candidate = MEDIA_DIR.parent.resolve() / relative
                         if (relative.is_absolute() or ".." in relative.parts or ":" in stored or "\\" in stored
                                 or not candidate.resolve().is_relative_to(allowed_root.resolve())
                                 or candidate.resolve() != candidate.absolute()
@@ -2209,12 +2212,12 @@ def api_delete_media():
                             if not candidate.is_file():
                                 return api_error("unsafe_media_path", "Ungültige Mediendatei.", 409)
                             planned.append(candidate)
-                trash = MEDIA_DIR / ".removed"
+                trash = MEDIA_DIR.resolve() / ".removed"
                 if trash.resolve() != trash.absolute():
                     return api_error("unsafe_media_path", "Unsicherer Ablagepfad.", 409)
                 batch = trash / secrets.token_hex(16)
                 for source in dict.fromkeys(planned):
-                    target = batch / source.relative_to(MEDIA_DIR)
+                    target = batch / source.relative_to(MEDIA_DIR.resolve())
                     target.parent.mkdir(parents=True, exist_ok=True)
                     source.rename(target)
                     moved.append((source, target))
@@ -2297,6 +2300,8 @@ def serve_local_media(root: Path, filename: str, extensions: set[str]):
 
 @app.route("/media/<path:filename>")
 def serve_media(filename: str):
+    if filename.split('/', 1)[0].casefold() == '.removed':
+        return Response(status=404)
     return serve_local_media(MEDIA_DIR, filename, PHOTO_EXTENSIONS | VIDEO_EXTENSIONS)
 
 

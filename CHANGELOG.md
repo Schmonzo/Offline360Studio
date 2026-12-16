@@ -2,6 +2,9 @@
 
 ## 1.0.6 (unreleased)
 
+- Enforce CSP on the main application by default, with an explicit diagnostic report-only environment override; portable server remains report-only pending separate validation.
+- Normalize the runtime root for Windows media removal and deny HTTP access to removed files.
+
 - Add single and bulk media removal with confirmation, recoverable file quarantine and database relationship cleanup.
 
 - Correct panorama viewer lifecycle by destroying the owning Marzipano viewer and disabling unnecessary scene fade when creating a fresh viewer.
