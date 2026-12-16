@@ -137,6 +137,11 @@ try {
     Write-Host "Version: $Version"
     Write-Host "Modus: $Mode"
 
+    if ($Mode -eq "standalone") {
+        Invoke-External python "tools/security/lock-python-wheels.py"
+        & "$Repo\tools\security\audit-dependencies.ps1"
+    }
+
     Invoke-NamedStep "Python tests..." "Python tests OK" {
         Invoke-External python -m unittest discover -s tests
     }
@@ -179,6 +184,7 @@ try {
         "app.py", "core", "static", "portable_viewer",
         "requirements.txt", "README.md", "docs", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"
     )
+    if ($Mode -eq "standalone") { $AppItems += "requirements-win64.lock" }
     foreach ($Item in $AppItems) {
         Copy-Item -LiteralPath $Item -Destination "$Stage\app" -Recurse -Force
     }
@@ -225,7 +231,8 @@ try {
             --no-compile `
             --only-binary=:all: `
             --cache-dir $PipCacheDir `
-            --requirement "$Stage\app\requirements.txt" `
+            --require-hashes `
+            --requirement "$Stage\app\requirements-win64.lock" `
             --target "$PythonRuntime\Lib\site-packages"
         Invoke-External $EmbeddedPython -c "import core, flask, werkzeug, PIL, click, colorama, exifread, itsdangerous, jinja2, markupsafe; print('Embedded-Python-Imports erfolgreich')"
 
