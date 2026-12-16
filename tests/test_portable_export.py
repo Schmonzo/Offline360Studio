@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 import zipfile
 from contextlib import closing
 from pathlib import Path
@@ -125,7 +126,7 @@ class PortableExportTests(unittest.TestCase):
                 ],
             )
             conn.commit()
-        self.client = panorama_app.app.test_client()
+        self.client = authorized_client(panorama_app.app)
 
     def tearDown(self) -> None:
         self.path_patch.stop()

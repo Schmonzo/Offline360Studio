@@ -21,9 +21,11 @@ def free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def request(url: str, *, method: str = "GET", payload: dict | None = None):
+def request(url: str, *, method: str = "GET", payload: dict | None = None, token: str | None = None):
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
+    if token is not None:
+        headers["X-Offline360-Token"] = token
     try:
         with urllib.request.urlopen(
             urllib.request.Request(url, data=data, headers=headers, method=method),
@@ -89,15 +91,21 @@ def main() -> int:
             assert request(base_url + "/")[0] == 200
             assert request(base_url + "/api/projects")[0] == 200
             assert request(base_url + "/api/diagnostics")[0] == 200
+            assert request(base_url + "/api/rescan", method="POST")[0] == 403
+            status, session_body, _ = request(base_url + "/api/session")
+            assert status == 200
+            token = json.loads(session_body)["token"]
             status, backup_data, headers = request(
                 base_url + "/api/backup/export",
                 method="POST",
+                token=token,
                 payload={"includes_media": False, "includes_maps": False},
             )
             assert status == 200 and backup_data.startswith(b"PK")
             status, body, _ = request(
                 base_url + "/api/projects",
                 method="POST",
+                token=token,
                 payload={"name": "Smoke-Test"},
             )
             assert status == 201
@@ -105,6 +113,7 @@ def main() -> int:
             status, _, _ = request(
                 base_url + "/api/export/portable-tour",
                 method="POST",
+                token=token,
                 payload={
                     "project_id": project_id,
                     "filename": "smoke-tour",

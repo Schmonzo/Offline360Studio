@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import os
 import sqlite3
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 from contextlib import closing, contextmanager
 from pathlib import Path
 from unittest.mock import patch
@@ -71,7 +73,7 @@ class RuntimePathTests(unittest.TestCase):
                 LOG_PATH=log_path,
             ):
                 panorama_app.app.config["TESTING"] = True
-                client = panorama_app.app.test_client()
+                client = authorized_client(panorama_app.app)
                 response = client.post(
                     "/api/upload",
                     data={
@@ -84,7 +86,8 @@ class RuntimePathTests(unittest.TestCase):
                 self.assertEqual(response.get_json()["saved"], 1)
                 photo = media / "photos" / "Runtime_Test" / "pano.png"
                 self.assertTrue(photo.is_file())
-                self.assertTrue((media / "thumbs" / "pano.jpg").is_file())
+                expected_name = hashlib.sha256(b"media/photos/Runtime_Test/pano.png").hexdigest() + ".jpg"
+                self.assertTrue((media / "thumbs" / expected_name).is_file())
                 self.assertTrue((data / "OFFLINE360_STUDIO.db").is_file())
                 with closing(sqlite3.connect(data / "OFFLINE360_STUDIO.db")) as conn:
                     stored_path, thumbnail = conn.execute(
@@ -94,7 +97,7 @@ class RuntimePathTests(unittest.TestCase):
                     stored_path,
                     "media/photos/Runtime_Test/pano.png",
                 )
-                self.assertEqual(thumbnail, "media/thumbs/pano.jpg")
+                self.assertEqual(thumbnail, f"media/thumbs/{expected_name}")
 
                 second = media / "photos" / "rescan.png"
                 second.write_bytes(PNG_1X1)
@@ -123,7 +126,7 @@ class RuntimePathTests(unittest.TestCase):
             with patch.object(panorama_app, "MEDIA_DIR", media):
                 panorama_app.app.config["TESTING"] = True
                 with self.assertLogs(panorama_app.app.logger, level="ERROR") as logs:
-                    response = panorama_app.app.test_client().post("/api/rescan")
+                    response = authorized_client(panorama_app.app).post("/api/rescan")
             self.assertEqual(response.status_code, 409)
             self.assertEqual(
                 response.get_json()["error"]["code"],
@@ -154,7 +157,7 @@ class RuntimePathTests(unittest.TestCase):
                 LOG_PATH=root / "logs" / "offline360-studio.log",
             ):
                 panorama_app.app.config["TESTING"] = True
-                response = panorama_app.app.test_client().post(
+                response = authorized_client(panorama_app.app).post(
                     "/api/upload",
                     data={
                         "project": "Batch Upload",
@@ -190,7 +193,7 @@ class RuntimePathTests(unittest.TestCase):
             ):
                 panorama_app.app.config["TESTING"] = True
                 with self.assertLogs(panorama_app.app.logger, level="ERROR") as logs:
-                    response = panorama_app.app.test_client().post(
+                    response = authorized_client(panorama_app.app).post(
                         "/api/upload",
                         data={
                             "files": (io.BytesIO(PNG_1X1), "pano.png"),

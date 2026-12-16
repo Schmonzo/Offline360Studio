@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.5 (2026-12-15)
+
+- Unique thumbnail names derived from relative media paths.
+- Restore rollback files reside beside their targets and survive incomplete rollback.
+- Local API host and browser origin checks; response security headers.
+- Serialize media uploads with restore operations.
+- Validate media update JSON types.
+- Add regression tests.
+
+- Process-scoped API token for mutating requests; browser and smoke-test integration.
+- Endpoint-specific HTTP request size limits.
+
+- License original project code under MIT; preserve third-party licenses.
+
+Windows standalone release build and package verification completed.
+
+- Pin pip bootstrap to the upstream pip 25.1.1 commit and its SHA-256.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import tempfile
 import unittest
+from api_test_helpers import authorized_client
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,7 +27,7 @@ class StartViewApiTests(unittest.TestCase):
         self.path_patch.start()
         panorama_app.app.config.update(TESTING=True)
         panorama_app.init_db()
-        self.client = panorama_app.app.test_client()
+        self.client = authorized_client(panorama_app.app)
         self.photo_id = self.add_media("photo", "panorama.jpg")
         self.video_id = self.add_media("video", "video.mp4")
 

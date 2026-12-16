@@ -17,8 +17,8 @@ $EmbeddedPythonSha256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a
 
 # The embeddable distribution has no pip. This bootstrap file is downloaded
 # only by the release build and is verified before it is executed.
-$GetPipUrl = "https://bootstrap.pypa.io/get-pip.py"
-$GetPipSha256 = "fb24e693bab954209a063d90953621412ccad4a500905a726286e038f508ddf6"
+$GetPipUrl = "https://raw.githubusercontent.com/pypa/get-pip/ab6585cdaaa6283b1e3875cba1866176625e8983/public/get-pip.py"
+$GetPipSha256 = "3e2d676aaf596726d0cd2265fca1d3d9f0fad9bbe86da7349245a68e03ddfad7"
 $BuildPipVersion = "25.1.1"
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -141,7 +141,7 @@ try {
         Invoke-External python -m unittest discover -s tests
     }
     Invoke-NamedStep "JavaScript checks..." "JavaScript checks OK" {
-        foreach ($Script in @("static/js/app.js", "static/js/admin.js", "static/js/portable_export.js")) {
+        foreach ($Script in @("static/js/app.js", "static/js/admin.js", "static/js/portable_export.js", "static/js/security.js", "static/js/backup.js")) {
             Invoke-External node --check $Script
         }
     }
@@ -177,7 +177,7 @@ try {
 
     $AppItems = @(
         "app.py", "core", "static", "portable_viewer",
-        "requirements.txt", "README.md", "docs", "LICENSE"
+        "requirements.txt", "README.md", "docs", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"
     )
     foreach ($Item in $AppItems) {
         Copy-Item -LiteralPath $Item -Destination "$Stage\app" -Recurse -Force
