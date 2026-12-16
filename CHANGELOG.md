@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 (unreleased)
+
+- Update MarkupSafe to 3.0.4 for Python development environment compatibility.
+- Add a guarded development synchronization script.
+
 ## 1.0.5 (2026-12-15)
 
 - Unique thumbnail names derived from relative media paths.

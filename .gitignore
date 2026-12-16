@@ -53,3 +53,10 @@ Desktop.ini
 /tools/release/cache/
 /build/cache/
 /build/release/
+
+# Local secrets and alternate virtual environments
+.env
+.env.*
+!.env.example
+.venv*/
+logs/
