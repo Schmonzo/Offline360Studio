@@ -1,10 +1,14 @@
 # Changelog
 
-## 1.0.6 (unreleased)
+## 1.0.6 (2026-12-16)
+
+- Enforce CSP on the portable server by default, with the same explicit diagnostic override as the main application.
+- Close migration test database connections explicitly to eliminate SQLite resource warnings.
+- Manual raster/vector map and GPX compatibility verification deferred to the next release.
 
 - Correct mirrored Tiny Planet projection by adjusting horizontal handedness for the opposite stereographic pole; Rabbit Hole remains unchanged.
 
-- Enforce CSP on the main application by default, with an explicit diagnostic report-only environment override; portable server remains report-only pending separate validation.
+- Enforce CSP on the main application by default, with an explicit diagnostic report-only environment override.
 - Normalize the runtime root for Windows media removal and deny HTTP access to removed files.
 
 - Add single and bulk media removal with confirmation, recoverable file quarantine and database relationship cleanup.

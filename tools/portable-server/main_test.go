@@ -324,17 +324,28 @@ func TestForeignHostAndOriginRejected(t *testing.T) {
 	}
 }
 
-func TestContentSecurityPolicyReportOnly(t *testing.T) {
+func TestContentSecurityPolicyEnforced(t *testing.T) {
+	t.Setenv("OFFLINE360_CSP_REPORT_ONLY", "")
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "index.html"), []byte("Tour"))
 	response := request(t, testHandler(t, root), http.MethodGet, "/")
-	policy := response.Header().Get("Content-Security-Policy-Report-Only")
+	policy := response.Header().Get("Content-Security-Policy")
 	for _, directive := range []string{"script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "worker-src 'self' blob:"} {
 		if !strings.Contains(policy, directive) {
 			t.Errorf("missing CSP directive: %s", directive)
 		}
 	}
-	if response.Header().Get("Content-Security-Policy") != "" {
-		t.Fatal("CSP must not enforce before compatibility validation")
+	if response.Header().Get("Content-Security-Policy-Report-Only") != "" {
+		t.Fatal("unexpected report-only header")
+	}
+}
+
+func TestContentSecurityPolicyDiagnosticOverride(t *testing.T) {
+	t.Setenv("OFFLINE360_CSP_REPORT_ONLY", "1")
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "index.html"), []byte("Tour"))
+	response := request(t, testHandler(t, root), http.MethodGet, "/")
+	if response.Header().Get("Content-Security-Policy-Report-Only") == "" || response.Header().Get("Content-Security-Policy") != "" {
+		t.Fatal("diagnostic report-only override not applied")
 	}
 }

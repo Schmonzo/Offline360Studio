@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import io
 import json
@@ -51,7 +52,7 @@ class VersionAndMigrationTests(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_migrations_run_once_and_build_empty_database(self) -> None:
-        with sqlite3.connect(":memory:") as conn:
+        with closing(sqlite3.connect(":memory:")) as conn:
             self.assertEqual(migrate(conn), LATEST_SCHEMA_VERSION)
             self.assertEqual(migrate(conn), LATEST_SCHEMA_VERSION)
             rows = conn.execute(
@@ -67,7 +68,7 @@ class VersionAndMigrationTests(unittest.TestCase):
             self.assertTrue({"media", "projects", "map_sources"} <= tables)
 
     def test_existing_database_is_migrated_without_data_loss(self) -> None:
-        with sqlite3.connect(":memory:") as conn:
+        with closing(sqlite3.connect(":memory:")) as conn:
             conn.execute(
                 "CREATE TABLE media (id INTEGER PRIMARY KEY, type TEXT NOT NULL, "
                 "file_path TEXT NOT NULL UNIQUE, thumb_path TEXT, title TEXT NOT NULL, "
