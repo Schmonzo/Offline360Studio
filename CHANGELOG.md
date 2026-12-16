@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Introduce report-only Content Security Policy on both local HTTP servers and move portable viewer startup into an external local script for compatibility validation.
+
 - Harden portable server host and origin checks, restrict media responses to permitted file types within the media root, reject encoded GPX DTD declarations, and update the application brand mark.
 
 - Add an accessible application information dialog with live version display, MIT license, local changelog and third-party notices, and an optional GitHub link.

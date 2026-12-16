@@ -430,6 +430,7 @@ def create_archive(
             _copy_asset(archive, server_hash_path, "server.exe.sha256")
         _copy_asset(archive, viewer_dir / "viewer.css", "assets/css/viewer.css")
         _copy_asset(archive, viewer_dir / "viewer.js", "assets/js/viewer.js")
+        _copy_asset(archive, viewer_dir / "startup.js", "assets/js/startup.js")
         _copy_asset(archive, static_dir / "lib" / "marzipano.js", "assets/lib/marzipano.js")
         _copy_asset(archive, static_dir / "lib" / "three.module.min.js", "assets/lib/three.module.min.js")
         _copy_asset(archive, static_dir / "lib" / "three.core.min.js", "assets/lib/three.core.min.js")

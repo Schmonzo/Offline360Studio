@@ -323,3 +323,18 @@ func TestForeignHostAndOriginRejected(t *testing.T) {
 		if res.Code != tc.want { t.Errorf("host %s origin %s: got %d want %d", tc.host, tc.origin, res.Code, tc.want) }
 	}
 }
+
+func TestContentSecurityPolicyReportOnly(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "index.html"), []byte("Tour"))
+	response := request(t, testHandler(t, root), http.MethodGet, "/")
+	policy := response.Header().Get("Content-Security-Policy-Report-Only")
+	for _, directive := range []string{"script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "worker-src 'self' blob:"} {
+		if !strings.Contains(policy, directive) {
+			t.Errorf("missing CSP directive: %s", directive)
+		}
+	}
+	if response.Header().Get("Content-Security-Policy") != "" {
+		t.Fatal("CSP must not enforce before compatibility validation")
+	}
+}
