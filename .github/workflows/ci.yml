@@ -1,0 +1,77 @@
+name: Windows CI
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  standalone:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.3'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/portable-server/go.mod
+          cache: false
+      - name: Install hash-verified dependencies
+        run: |
+          python tools/security/lock-python-wheels.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-win64.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare isolated audit tools
+        run: ./tools/security/audit-dependencies.ps1 -InstallTools
+      - name: Build and verify standalone package
+        run: ./tools/release/build-release.ps1 -Mode standalone
+      - name: Verify release archive
+        run: |
+          $files = @(Get-ChildItem build/release -Filter '*-win64-standalone.zip')
+          if ($files.Count -ne 1) { throw 'Expected exactly one release archive' }
+          $zip = $files[0]
+          $expected = (Get-Content "$($zip.FullName).sha256" -Raw).Trim()
+          $actual = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -cne "$actual  $($zip.Name)") { throw 'Archive checksum mismatch' }
+      - name: Upload verified Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline360-windows-${{ github.sha }}
+          path: |
+            build/release/*-win64-standalone.zip
+            build/release/*-win64-standalone.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports-${{ github.sha }}
+          path: |
+            build/security/python-audit.json
+            build/security/go-audit.txt
+          if-no-files-found: warn
+          retention-days: 14
