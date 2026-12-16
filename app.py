@@ -743,6 +743,11 @@ def index():
     return app.send_static_file("index.html")
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return app.send_static_file("favicon.svg")
+
+
 @app.route("/api/version")
 def api_version():
     response = jsonify({"version": __version__})

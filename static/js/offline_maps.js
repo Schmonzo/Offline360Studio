@@ -127,6 +127,7 @@
     label.textContent = 'Name';
     const input = document.createElement('input');
     input.type = 'text';
+    input.name = 'map-source-name';
     input.maxLength = 200;
     input.required = true;
     input.value = source.name;

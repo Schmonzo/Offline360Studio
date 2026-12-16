@@ -424,6 +424,7 @@ def create_archive(
             archive.write(source, f"{ARCHIVE_ROOT}/{target}")
 
         _copy_asset(archive, viewer_dir / "index.html", "index.html")
+        _copy_asset(archive, static_dir / "favicon.svg", "assets/favicon.svg")
         _copy_asset(archive, viewer_dir / "start-tour.bat", "start-tour.bat")
         _copy_asset(archive, server_path, "server.exe")
         if server_hash_path is not None:

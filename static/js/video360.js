@@ -109,6 +109,7 @@
       this.timeline = document.createElement('input');
       this.timeline.className = 'video360__timeline';
       this.timeline.type = 'range';
+      this.timeline.name = 'video-timeline';
       this.timeline.min = '0';
       this.timeline.max = '0';
       this.timeline.step = '0.01';
@@ -122,6 +123,7 @@
       this.volume = document.createElement('input');
       this.volume.className = 'video360__volume';
       this.volume.type = 'range';
+      this.volume.name = 'video-volume';
       this.volume.min = '0';
       this.volume.max = '1';
       this.volume.step = '0.05';

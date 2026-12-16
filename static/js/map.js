@@ -633,6 +633,7 @@
     if (className) label.className = className;
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
+    checkbox.name = `gpx-track-${track.id}`;
     checkbox.dataset.gpxTrackId = String(track.id);
     checkbox.checked = visibleTrackIds.has(track.id);
     checkbox.setAttribute('role', 'switch');
