@@ -60,3 +60,5 @@ Desktop.ini
 !.env.example
 .venv*/
 logs/
+
+/build/security/
