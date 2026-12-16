@@ -8,18 +8,18 @@ Set-StrictMode -Version Latest
 
 # Official CPython Windows embeddable package (64-bit).
 # Release: https://www.python.org/downloads/release/python-31210/
-# Artifact: https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
-# SHA-256: verified against the artifact's python.org Sigstore bundle.
-$EmbeddedPythonVersion = "3.12.10"
+# Artifact: https://www.python.org/ftp/python/3.15.3/python-3.15.3-embed-amd64.zip
+# SHA-256: published on the official python.org release page.
+$EmbeddedPythonVersion = "3.15.3"
 $EmbeddedPythonArchive = "python-$EmbeddedPythonVersion-embed-amd64.zip"
 $EmbeddedPythonUrl = "https://www.python.org/ftp/python/$EmbeddedPythonVersion/$EmbeddedPythonArchive"
-$EmbeddedPythonSha256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+$EmbeddedPythonSha256 = "7a81e95e5d28752c0a22b3eb6511738ce22749c78d58785bcd41678477b1be50"
 
-# The embeddable distribution has no pip. This bootstrap file is downloaded
-# only by the release build and is verified before it is executed.
-$GetPipUrl = "https://raw.githubusercontent.com/pypa/get-pip/ab6585cdaaa6283b1e3875cba1866176625e8983/public/get-pip.py"
-$GetPipSha256 = "3e2d676aaf596726d0cd2265fca1d3d9f0fad9bbe86da7349245a68e03ddfad7"
-$BuildPipVersion = "25.1.1"
+# Use a pinned, hash-verified pip wheel directly, without installing pip into the runtime.
+$BuildPipVersion = "26.3.1"
+$PipWheel = "pip-$BuildPipVersion-py3-none-any.whl"
+$PipWheelUrl = "https://files.pythonhosted.org/packages/81/58/267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/$PipWheel"
+$PipWheelSha256 = "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb"
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $CacheDir = Join-Path $PSScriptRoot "cache"
@@ -193,9 +193,9 @@ try {
 
     if ($Mode -eq "standalone") {
         $PythonCachePath = Join-Path $CacheDir $EmbeddedPythonArchive
-        $GetPipCachePath = Join-Path $CacheDir "get-pip.py"
+        $PipWheelPath = Join-Path $CacheDir $PipWheel
         Get-VerifiedDownload $EmbeddedPythonUrl $PythonCachePath $EmbeddedPythonSha256
-        Get-VerifiedDownload $GetPipUrl $GetPipCachePath $GetPipSha256
+        Get-VerifiedDownload $PipWheelUrl $PipWheelPath $PipWheelSha256
 
         $PythonRuntime = Join-Path $Stage "runtime\python"
         New-Item -ItemType Directory -Force -Path $PythonRuntime | Out-Null
@@ -206,7 +206,7 @@ try {
             throw "Genau eine Embedded-Python _pth-Datei wurde erwartet."
         }
         @(
-            "python312.zip"
+            "python315.zip"
             "."
             "Lib"
             "Lib\site-packages"
@@ -218,12 +218,8 @@ try {
         $EmbeddedPython = Join-Path $PythonRuntime "python.exe"
         $PipCacheDir = Join-Path $CacheDir "pip"
         New-Item -ItemType Directory -Force -Path $PipCacheDir | Out-Null
-        Invoke-External $EmbeddedPython $GetPipCachePath `
-            --disable-pip-version-check `
-            --no-warn-script-location `
-            --cache-dir $PipCacheDir `
-            "pip==$BuildPipVersion"
-        Invoke-External $EmbeddedPython -m pip install `
+        $PipRunner = "import sys, runpy; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('pip', run_name='__main__')"
+        Invoke-External $EmbeddedPython -c $PipRunner $PipWheelPath install `
             --disable-pip-version-check `
             --no-warn-script-location `
             --no-compile `
@@ -252,9 +248,9 @@ Source: $EmbeddedPythonUrl
 SHA-256: $EmbeddedPythonSha256
 Signature metadata: $EmbeddedPythonUrl.sigstore
 
-pip bootstrap (build only)
-Source: $GetPipUrl
-SHA-256: $GetPipSha256
+pip wheel (build only)
+Source: $PipWheelUrl
+SHA-256: $PipWheelSha256
 Pinned build pip: $BuildPipVersion
 "@ | Set-Content "$Stage\LICENSES\embedded-python-source.txt" -Encoding ascii
         @"
@@ -265,7 +261,7 @@ Python muss nicht installiert sein; die Runtime und alle Python-Pakete liegen lo
 Die Anwendung arbeitet zur Laufzeit vollstaendig offline und installiert oder laedt nichts nach.
 data\, media\ und logs\ liegen ausserhalb von app\ und bleiben bei einem App-Austausch erhalten.
 
-Der Release-Build benoetigt Internet fuer Embedded Python, pip-Bootstrap und Dependencies,
+Der Release-Build benoetigt Internet fuer Embedded Python, pip-Wheel und Dependencies,
 wenn der verifizierte Cache unter tools\release\cache\ noch nicht gefuellt ist.
 "@ | Set-Content "$Stage\README.txt" -Encoding ascii
     } else {

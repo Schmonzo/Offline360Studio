@@ -4,6 +4,7 @@
 
 - Update MarkupSafe to 3.0.4 for Python development environment compatibility.
 - Add a guarded development synchronization script.
+- Upgrade the Windows embedded runtime to CPython 3.15.3 and use a pinned, SHA-256-verified pip 26.3.1 wheel for build-time dependency installation.
 
 ## 1.0.5 (2026-12-15)
 
