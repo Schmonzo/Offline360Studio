@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Correct mirrored Tiny Planet projection by adjusting horizontal handedness for the opposite stereographic pole; Rabbit Hole remains unchanged.
+
 - Enforce CSP on the main application by default, with an explicit diagnostic report-only environment override; portable server remains report-only pending separate validation.
 - Normalize the runtime root for Windows media removal and deny HTTP access to removed files.
 

@@ -55,7 +55,7 @@ class TinyPlanetAssetTests(unittest.TestCase):
         self.assertIn("'tiny-planet'", source)
         self.assertIn("'rabbit-hole'", source)
         self.assertIn("1.0 + radius2", source)
-        self.assertIn("2.0 * plane.x / denominator", source)
+        self.assertIn("-poleSign * 2.0 * plane.x / denominator", source)
         self.assertIn("poleSign * (1.0 - radius2) / denominator", source)
         self.assertIn("uniform float projectionMode", source)
         self.assertIn("cancelAnimationFrame(this.animationFrame)", source)

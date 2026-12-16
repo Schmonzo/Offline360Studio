@@ -207,7 +207,8 @@
           '  float denominator = 1.0 + radius2;',
           '  float poleSign = mix(-1.0, 1.0, step(0.5, projectionMode));',
           '  vec3 direction = vec3(',
-          '    2.0 * plane.x / denominator,',
+          // Opposite poles require opposite horizontal handedness.
+          '    -poleSign * 2.0 * plane.x / denominator,',
           '    poleSign * (1.0 - radius2) / denominator,',
           '    2.0 * plane.y / denominator',
           '  );',
