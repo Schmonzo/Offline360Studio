@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Modernize CI actions to native Node.js 24 and pin each action to its verified upstream release commit.
+
 - Add Windows CI for pushes, pull requests and manual runs, with dependency audits, verified standalone builds and downloadable artifacts.
 
 - Add a guarded release publication script with dry-run support, fresh standalone builds, checksum validation and draft-first uploads.
