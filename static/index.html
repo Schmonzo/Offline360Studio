@@ -164,6 +164,13 @@
             <input id="fileInput" type="file" multiple accept="image/*,video/mp4,video/quicktime" />
           </div>
           <ul id="uploadFilePreview" class="upload-file-preview hidden" aria-live="polite"></ul>
+          <section class="media-remove-panel" aria-label="Medien entfernen">
+            <h4>Medien entfernen</h4>
+            <p>Einzelne oder mehrere Fotos und Videos auswählen.</p>
+            <label for="removeMediaSelect">Medien (Strg / Shift für Mehrfachauswahl)</label>
+            <select id="removeMediaSelect" multiple size="7"></select>
+            <button id="removeMediaBtn" class="danger" type="button" disabled>Ausgewählte Medien entfernen</button>
+          </section>
           <form id="editForm" class="edit-form">
             <label>Titel<input id="editTitle" /></label>
             <label>Projekt<input id="editProject" /></label>

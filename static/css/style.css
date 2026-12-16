@@ -316,3 +316,7 @@ button.danger { border-color:#d95454; color:#ffd3d3; }
 .about-links a { color: var(--text); border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; text-decoration: none; }
 .about-links a:hover, .about-links a:focus-visible { border-color: var(--accent); }
 .about-offline { font-size: 12px; }
+
+.media-remove-panel { display: grid; gap: 8px; margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.media-remove-panel h4, .media-remove-panel p { margin: 0; }
+.media-remove-panel select { width: 100%; min-width: 0; }

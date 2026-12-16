@@ -741,6 +741,7 @@ function beginHotspotPlacement(callback) {
 }
 
 window.viewerControls = {
+  clearMedia: destroyCurrentScene,
   zoomIn,
   zoomOut,
   resetView,

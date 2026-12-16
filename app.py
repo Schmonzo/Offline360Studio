@@ -2169,6 +2169,70 @@ def api_update_media(media_id: int):
     return jsonify({"status": "ok"})
 
 
+@app.post("/api/media/delete")
+def api_delete_media():
+    payload = request.get_json(silent=True)
+    ids = payload.get("media_ids") if isinstance(payload, dict) else None
+    if (not isinstance(ids, list) or not 1 <= len(ids) <= 500
+            or any(type(i) is not int or not 1 <= i <= 2**63 - 1 for i in ids)
+            or len(set(ids)) != len(ids)):
+        return api_error("invalid_payload", "1 bis 500 eindeutige Medien-IDs erforderlich.", 400)
+    moved = []
+    # Keep recoverable copies outside the scan roots, on the same media volume.
+    with DATA_OPERATION_LOCK:
+        try:
+            with db() as conn:
+                placeholders = ",".join("?" for _ in ids)
+                rows = conn.execute(
+                    f"SELECT id, type, file_path, thumb_path FROM media WHERE id IN ({placeholders})", ids
+                ).fetchall()
+                if len(rows) != len(ids):
+                    return api_error("media_not_found", "Mindestens ein Medium existiert nicht mehr.", 404)
+                planned = []
+                for row in rows:
+                    root = PHOTO_DIR if row["type"] == "photo" else VIDEO_DIR
+                    extensions = PHOTO_EXTENSIONS if row["type"] == "photo" else VIDEO_EXTENSIONS
+                    for stored, allowed_root, suffixes in (
+                        (row["file_path"], root, extensions),
+                        (row["thumb_path"], THUMB_DIR, PHOTO_EXTENSIONS),
+                    ):
+                        if not stored:
+                            continue
+                        relative = Path(stored)
+                        candidate = MEDIA_DIR.parent / relative
+                        if (relative.is_absolute() or ".." in relative.parts or ":" in stored or "\\" in stored
+                                or not candidate.resolve().is_relative_to(allowed_root.resolve())
+                                or candidate.resolve() != candidate.absolute()
+                                or candidate.suffix.lower() not in suffixes):
+                            return api_error("unsafe_media_path", "Unsicherer Medienpfad. Nichts entfernt.", 409)
+                        if candidate.exists():
+                            if not candidate.is_file():
+                                return api_error("unsafe_media_path", "Ungültige Mediendatei.", 409)
+                            planned.append(candidate)
+                trash = MEDIA_DIR / ".removed"
+                if trash.resolve() != trash.absolute():
+                    return api_error("unsafe_media_path", "Unsicherer Ablagepfad.", 409)
+                batch = trash / secrets.token_hex(16)
+                for source in dict.fromkeys(planned):
+                    target = batch / source.relative_to(MEDIA_DIR)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    source.rename(target)
+                    moved.append((source, target))
+                # Incoming navigation hotspots would otherwise become broken links.
+                conn.execute(f"DELETE FROM hotspots WHERE target_media_id IN ({placeholders})", ids)
+                conn.execute(f"DELETE FROM media WHERE id IN ({placeholders})", ids)
+                conn.commit()
+        except (OSError, sqlite3.Error, ValueError, RuntimeError):
+            for source, target in reversed(moved):
+                try:
+                    target.rename(source)
+                except OSError:
+                    app.logger.exception("Medien-Rollback fehlgeschlagen; Kopie in .removed erhalten")
+            app.logger.exception("Medien konnten nicht entfernt werden")
+            return api_error("delete_failed", "Entfernen fehlgeschlagen. Ablage media/.removed prüfen.", 500)
+    return jsonify({"status": "ok", "deleted": len(ids)})
+
+
 @app.route("/api/upload", methods=["POST"])
 def api_upload():
     files = request.files.getlist("files")

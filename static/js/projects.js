@@ -574,6 +574,7 @@ document.addEventListener('keydown', event => {
 });
 
 window.projectUi = {
+  refreshProjects: loadProjects,
   setMediaItems(items) {
     projectMediaItems = Array.isArray(items) ? items : [];
     mediaLoaded = true;

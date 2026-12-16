@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Add single and bulk media removal with confirmation, recoverable file quarantine and database relationship cleanup.
+
 - Correct panorama viewer lifecycle by destroying the owning Marzipano viewer and disabling unnecessary scene fade when creating a fresh viewer.
 
 - Add local 360 favicons and names for dynamically generated form controls.

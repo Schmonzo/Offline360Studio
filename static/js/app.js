@@ -180,6 +180,7 @@ async function loadMedia() {
   mediaItems = data.items || [];
   stats = data.stats || null;
   updateStats();
+  renderRemoveMedia();
   updateFilters();
   renderGallery();
   callOptionalUi('hotspotAdmin', 'setMediaItems', mediaItems);
@@ -187,10 +188,65 @@ async function loadMedia() {
   callOptionalUi('mapUi', 'setMediaItems', mediaItems);
   if (selectedItem) {
     selectedItem = mediaItems.find(item => item.id === selectedItem.id) || null;
+    if (!selectedItem) {
+      window.viewerControls?.clearMedia();
+      editForm.reset();
+      document.getElementById('currentTitle').textContent = 'Kein Medium gewählt';
+      document.getElementById('currentMeta').textContent = 'Projekt / Kategorie';
+    }
     callOptionalUi('hotspotAdmin', 'setCurrentItem', selectedItem);
     callOptionalUi('mapUi', 'setCurrentItem', selectedItem);
   }
 }
+
+let removeMediaPending = false;
+function renderRemoveMedia() {
+  const select = document.getElementById('removeMediaSelect');
+  const button = document.getElementById('removeMediaBtn');
+  const previous = new Set([...select.selectedOptions].map(option => option.value));
+  select.replaceChildren();
+  for (const item of mediaItems) {
+    const option = document.createElement('option');
+    option.value = String(item.id);
+    option.textContent = `${item.title || item.file_path} · ${item.project || 'Default'} · ${item.type}`;
+    option.selected = previous.has(option.value);
+    select.appendChild(option);
+  }
+  button.disabled = removeMediaPending || !select.selectedOptions.length;
+}
+const removeMediaSelect = document.getElementById('removeMediaSelect');
+const removeMediaBtn = document.getElementById('removeMediaBtn');
+removeMediaSelect.addEventListener('change', () => {
+  removeMediaBtn.disabled = removeMediaPending || !removeMediaSelect.selectedOptions.length;
+});
+removeMediaBtn.addEventListener('click', async () => {
+  if (removeMediaPending) return;
+  const ids = [...removeMediaSelect.selectedOptions].map(option => Number(option.value));
+  if (!ids.length || ids.length > 500) { setStatus('Bitte 1 bis 500 Medien auswählen.'); return; }
+  if (!window.confirm(`${ids.length} Medien aus der Bibliothek entfernen? Projektzuordnungen und betroffene Hotspots werden gelöscht. Dateien bleiben unter media/.removed erhalten.`)) return;
+  removeMediaPending = true;
+  removeMediaBtn.disabled = true;
+  removeMediaSelect.disabled = true;
+  try {
+    if (ids.includes(selectedItem?.id)) window.viewerControls?.clearMedia();
+    const response = await fetch('/api/media/delete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ media_ids: ids })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || 'Entfernen fehlgeschlagen.');
+    await loadMedia();
+    await window.projectUi?.refreshProjects();
+    setStatus(`${data.deleted} Medien entfernt.`);
+  } catch (error) {
+    setStatus(error.message);
+    if (selectedItem && ids.includes(selectedItem.id)) loadViewer(selectedItem);
+  } finally {
+    removeMediaPending = false;
+    removeMediaSelect.disabled = false;
+    renderRemoveMedia();
+  }
+});
 
 function updateStats() {
   const el = document.getElementById('statsGrid');
