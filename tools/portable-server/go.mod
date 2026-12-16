@@ -1,6 +1,6 @@
 module offline360-studio/portable-server
 
-go 1.25.0
+go 1.27.5
 
 require modernc.org/sqlite v1.53.0
 
