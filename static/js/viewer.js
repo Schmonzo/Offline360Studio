@@ -297,11 +297,11 @@ function destroyCurrentScene() {
   // Marzipano keeps renderer/canvas state internally. For reliable image switching,
   // reset the scene AND the viewer instance, then rebuild the DOM container.
   try {
-    if (currentScene && typeof currentScene.destroy === 'function') {
-      currentScene.destroy();
-    }
+    // The viewer owns its scenes, stage, controls and render loop.
+    // Destroying a scene directly leaves it registered with the viewer.
+    if (panoramaViewer) panoramaViewer.destroy();
   } catch (error) {
-    console.warn('Scene cleanup warning:', error);
+    console.warn('Panorama viewer cleanup warning:', error);
   }
 
   currentScene = null;
@@ -476,7 +476,7 @@ function showPhoto(item) {
   });
 
   currentView.addEventListener?.('change', setZoomLabel);
-  currentScene.switchTo({ transitionDuration: 250 });
+  currentScene.switchTo({ transitionDuration: 0 });
   loadHotspots(item.id, currentScene, generation);
   setZoomLabel();
   updateViewerModeUi();

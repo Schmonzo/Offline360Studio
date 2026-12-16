@@ -2,6 +2,8 @@
 
 ## 1.0.6 (unreleased)
 
+- Correct panorama viewer lifecycle by destroying the owning Marzipano viewer and disabling unnecessary scene fade when creating a fresh viewer.
+
 - Add local 360 favicons and names for dynamically generated form controls.
 
 - Introduce report-only Content Security Policy on both local HTTP servers and move portable viewer startup into an external local script for compatibility validation.
